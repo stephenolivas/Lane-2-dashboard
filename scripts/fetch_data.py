@@ -511,6 +511,10 @@ def _lead_has_vqd_by(lead_id, setter_uid, title_prefix):
     return False
 
 
+WESCALE_PIPELINE_ID = "pipe_0dp0lMRsseGTfXJwaTGzJ8"
+WESCALE_WON_STATUS_ID = "stat_x4U35dWAEe8luLlxvVuAvUGHlmTQlZglOdxuFcdNvG6"
+
+
 def fetch_closes_per_day(scrapers, setters, fetch_start, fetch_end_exclusive):
     """Close-date attribution for BOTH scraper closes AND setter revenue.
 
@@ -551,8 +555,11 @@ def fetch_closes_per_day(scrapers, setters, fetch_start, fetch_end_exclusive):
         "status_type":     "won",
         "date_won__gte":   start_iso,
         "date_won__lt":    end_iso,
-        "_fields":         "id,lead_id,value,date_won",
+        "_fields":         "id,lead_id,value,date_won,pipeline_id,status_id",
     }):
+        if (opp.get("pipeline_id") == WESCALE_PIPELINE_ID
+                or opp.get("status_id") == WESCALE_WON_STATUS_ID):
+            continue
         opp_count += 1
         if opp.get("lead_id") and opp.get("date_won"):
             leads_to_opps[opp["lead_id"]].append(opp)
